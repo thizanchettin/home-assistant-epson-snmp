@@ -164,7 +164,8 @@ async def resolve_profile_id_auto(
 
     - Evaluates all profiles that define a "detection" section (excluding "auto").
     - Applies "required" rules strictly.
-    - Falls back to PROFILE_GENERIC when no candidate passes threshold.
+    - Uses higher profile priority to break ties between qualifying scores.
+    - Falls back to PROFILE_GENERIC when no positive score meets the threshold.
     """
     candidates: list[ParsedProfile] = []
     for pid in list_profile_ids(hass):
@@ -179,7 +180,7 @@ async def resolve_profile_id_auto(
         candidates.append(prof)
 
     best_id = PROFILE_GENERIC
-    best_score = 0
+    best_rank = (0, 0)
 
     for prof in candidates:
         det = prof.detection or {}
@@ -215,11 +216,12 @@ async def resolve_profile_id_auto(
                 failed_required = True
                 break
 
-        if failed_required:
+        if failed_required or score < threshold or score <= 0:
             continue
 
-        if score >= threshold and score > best_score:
-            best_score = score
+        rank = (score, prof.meta.priority)
+        if rank > best_rank:
+            best_rank = rank
             best_id = prof.meta.id
 
     return best_id
