@@ -128,28 +128,24 @@ def list_profile_ids(hass: HomeAssistant) -> list[str]:
     return out
 
 
-async def _load_yaml_file(hass: HomeAssistant, path: Path) -> dict[str, Any]:
-    """Load YAML from disk using an executor to avoid blocking the event loop."""
-    return await hass.async_add_executor_job(load_yaml, str(path)) or {}
+async def async_list_profile_ids(hass: HomeAssistant) -> list[str]:
+    """Scan the profile directories outside the event loop."""
+    return await hass.async_add_executor_job(list_profile_ids, hass)
+
+
+def _load_profile(hass: HomeAssistant, profile_id: str) -> ParsedProfile:
+    """Load a user override before falling back to the bundled profile."""
+    for directory in (_override_dir(hass), _embedded_dir()):
+        path = directory / f"{profile_id}.yaml"
+        if path.exists():
+            return parse_profile(load_yaml(str(path)) or {})
+
+    raise ValueError(f"Profile not found: {profile_id}")
 
 
 async def load_profile(hass: HomeAssistant, profile_id: str) -> ParsedProfile:
-    """
-    Load a profile by ID and parse it into a normalized structure.
-
-    Override precedence:
-      1) /config/epson_snmp/profiles/<id>.yaml
-      2) custom_components/epson_snmp/profiles/<id>.yaml
-    """
-    od = _override_dir(hass) / f"{profile_id}.yaml"
-    if od.exists():
-        return parse_profile(await _load_yaml_file(hass, od))
-
-    ed = _embedded_dir() / f"{profile_id}.yaml"
-    if ed.exists():
-        return parse_profile(await _load_yaml_file(hass, ed))
-
-    raise ValueError(f"Profile not found: {profile_id}")
+    """Resolve and read the profile in a single executor job."""
+    return await hass.async_add_executor_job(_load_profile, hass, profile_id)
 
 
 async def resolve_profile_id_auto(
@@ -167,7 +163,7 @@ async def resolve_profile_id_auto(
     - Falls back to PROFILE_GENERIC when no candidate passes threshold.
     """
     candidates: list[ParsedProfile] = []
-    for pid in list_profile_ids(hass):
+    for pid in await async_list_profile_ids(hass):
         if pid == PROFILE_AUTO:
             continue
         try:
