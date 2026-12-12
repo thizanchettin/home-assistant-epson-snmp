@@ -37,6 +37,7 @@ detection:
           op: contains_ci
           value: "l3250"
         score: 25
+        required: true
 
 sources:
   status_raw:
