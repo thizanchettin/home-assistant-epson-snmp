@@ -11,6 +11,7 @@ Supply entities are created:
 2) And later via a coordinator listener if new supply indexes appear.
 """
 
+from math import isfinite
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
@@ -121,6 +122,18 @@ class EpsonYamlSensor(EpsonBaseEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         data = self.coordinator.data or {}
+
+        if self._def.kind == "ratio_percent":
+            try:
+                numerator = float(data.get(self._def.numerator))
+                denominator = float(data.get(self._def.denominator))
+            except (TypeError, ValueError, OverflowError):
+                return None
+            if denominator <= 0 or not isfinite(denominator):
+                return None
+            percent = numerator / denominator * 100
+            return round(percent, 2) if isfinite(percent) else None
+
         raw = data.get(self._def.source)
 
         if raw is None:
