@@ -18,7 +18,7 @@ from .const import (
     DOMAIN,
     PROFILE_AUTO,
 )
-from .profile_loader import list_profile_ids
+from .profile_loader import async_list_profile_ids
 
 """
 Config flow for the Epson SNMP integration.
@@ -87,7 +87,7 @@ class EpsonSnmpOptionsFlowHandler(config_entries.OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
-        profiles = list_profile_ids(self.hass)
+        profiles = await async_list_profile_ids(self.hass)
         current = self.entry.options.get(CONF_PROFILE, PROFILE_AUTO)
 
         return self.async_show_form(
