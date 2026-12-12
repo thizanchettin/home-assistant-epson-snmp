@@ -16,12 +16,14 @@ from pysnmp.hlapi.v3arch.asyncio import (
     UdpTransportTarget,
     get_cmd,
 )
+from pysnmp.proto.rfc1905 import EndOfMibView, NoSuchInstance, NoSuchObject
 
 from .const import PROFILE_AUTO
 from .profile_loader import load_profile, resolve_profile_id_auto
 
 
 _LOGGER = logging.getLogger(__name__)
+_MISSING_VALUES = (NoSuchInstance, NoSuchObject, EndOfMibView)
 
 
 def _run_coro_in_new_loop(coro: Any) -> Any:
@@ -115,7 +117,7 @@ class EpsonSnmpCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         values = await self._snmp_get_batch(oids)
 
         for k, v in zip(keys, values):
-            data[k] = str(v)
+            data[k] = None if isinstance(v, _MISSING_VALUES) else str(v)
 
         if not data.get("firmware"):
             fw = data.get("firmware_code_raw")
