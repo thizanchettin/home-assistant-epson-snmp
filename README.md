@@ -65,7 +65,9 @@ Configuration is done entirely through the Home Assistant UI:
 - Device name
 - SNMP community
 - SNMP version
-- Update interval
+- Update interval (minimum 5 seconds)
+
+To change the interval later, select **Reconfigure** from the printer entry menu.
 
 No manual file editing is required after installation.
 
@@ -157,7 +159,9 @@ A configuração é feita inteiramente pela interface do Home Assistant:
 - Nome do dispositivo
 - Comunidade SNMP
 - Versão do protocolo SNMP
-- Intervalo de atualização
+- Intervalo de atualização (mínimo de 5 segundos)
+
+Para alterar o intervalo depois, selecione **Reconfigurar** no menu da entrada da impressora.
 
 Não é necessário editar arquivos manualmente após a instalação.
 
