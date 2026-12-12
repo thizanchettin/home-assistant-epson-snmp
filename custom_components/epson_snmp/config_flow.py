@@ -25,11 +25,15 @@ Config flow for the Epson SNMP integration.
 
 This module defines:
 - The initial user setup flow (host, name, community, SNMP version, scan interval).
+- The reconfigure flow to change an existing printer's scan interval.
 - The options flow to select a profile (including "auto").
 
 Note: Connectivity validation is intentionally minimal here to keep setup fast and
 avoid regressions. Runtime readiness is handled by the coordinator's first refresh.
 """
+
+
+SCAN_INTERVAL_SCHEMA = vol.All(int, vol.Range(min=5))
 
 
 class EpsonSnmpConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -64,11 +68,36 @@ class EpsonSnmpConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_NAME, default=DEFAULT_NAME): str,
                 vol.Optional(CONF_COMMUNITY, default=DEFAULT_COMMUNITY): str,
                 vol.Optional(CONF_VERSION, default=DEFAULT_VERSION): str,
-                vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): int,
+                vol.Optional(
+                    CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
+                ): SCAN_INTERVAL_SCHEMA,
             }
         )
 
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reconfigure(self, user_input=None) -> FlowResult:
+        """Change the polling interval for this printer."""
+        entry_id = self.context["entry_id"]
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        if entry is None:
+            raise config_entries.UnknownEntry(entry_id)
+
+        if user_input is not None:
+            return self.async_update_reload_and_abort(
+                entry,
+                data={**entry.data, CONF_SCAN_INTERVAL: user_input[CONF_SCAN_INTERVAL]},
+                reason="reconfigure_successful",
+                reload_even_if_entry_is_unchanged=False,
+            )
+
+        interval = entry.data[CONF_SCAN_INTERVAL]
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_SCAN_INTERVAL, default=interval): SCAN_INTERVAL_SCHEMA}
+            ),
+        )
 
     @staticmethod
     def async_get_options_flow(config_entry):

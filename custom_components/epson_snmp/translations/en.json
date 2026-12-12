@@ -11,7 +11,16 @@
           "version": "SNMP version",
           "scan_interval": "Scan interval (seconds)"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Epson SNMP Printer",
+        "data": {
+          "scan_interval": "Scan interval (seconds)"
+        }
       }
+    },
+    "abort": {
+      "reconfigure_successful": "Reconfiguration successful."
     },
     "error": {
       "cannot_connect": "Failed to connect",

@@ -11,7 +11,16 @@
           "version": "Versão SNMP",
           "scan_interval": "Intervalo de varredura (segundos)"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar impressora Epson via SNMP",
+        "data": {
+          "scan_interval": "Intervalo de varredura (segundos)"
+        }
       }
+    },
+    "abort": {
+      "reconfigure_successful": "Reconfiguração concluída com sucesso."
     },
     "error": {
       "cannot_connect": "Falha ao conectar",
