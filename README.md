@@ -25,7 +25,7 @@ The goal is to provide reliable printer information in a simple and seamless way
 - Ink level monitoring
 - Device information integrated into Home Assistant
 - Fully native Home Assistant UI
-- Multi-language support (English and Portuguese)
+- Multi-language support (English, Portuguese and Italian)
 
 ---
 
@@ -117,7 +117,7 @@ O objetivo é fornecer informações confiáveis da impressora de forma simples,
 - Monitoramento de níveis de tinta
 - Informações do dispositivo integradas ao Home Assistant
 - Interface totalmente integrada à UI do Home Assistant
-- Suporte a múltiplos idiomas (Português e Inglês)
+- Suporte a múltiplos idiomas (Português, Inglês e Italiano)
 
 ---
 
