@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stampante Epson SNMP",
+        "description": "Configura una stampante Epson tramite SNMP.",
+        "data": {
+          "host": "Host",
+          "name": "Nome",
+          "community": "Community",
+          "version": "Versione SNMP",
+          "scan_interval": "Intervallo di scansione (secondi)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Connessione non riuscita",
+      "unknown": "Errore imprevisto"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "profile": "Profilo"
+        }
+      }
+    }
+  }
+}
